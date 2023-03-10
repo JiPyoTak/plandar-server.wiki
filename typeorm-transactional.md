@@ -39,11 +39,9 @@ TypeORM 0.3.0 부터 EntityRepository가 deprecated되었기 때문에 직접 Ro
 
 해당 코드를 개발하며 진행한 예상 플로우는 다음과 같습니다.
 
-```txt
-1. AppModule에 등록한 `TransactionMiddleware`을 통해 Nest.js에서 제공하는 namespace에 EntityManager를 등록
-2. Service에서 `Transactional` decorator를 통해 namespace에 등록된 EntityManager를 가져와 Repository에 주입
-3. Repository에서 주입된 EntityManager를 통해 transaction 및 original Function 실행
-```
+1. **AppModule에 등록한 `TransactionMiddleware`을 통해 Nest.js에서 제공하는 namespace에 EntityManager를 등록**
+2. **Service에서 `Transactional` decorator를 통해 namespace에 등록된 EntityManager를 가져와 Repository에 주입**
+3. **Repository에서 주입된 EntityManager를 통해 transaction 및 original Function 실행**
 
 해당 플로우를 예상하며 `TransactionMiddleware`와 `Transactional` decorator를 생성했습니다.
 
@@ -138,7 +136,7 @@ export class UserService {
 }
 ```
 
-`@Transactional()`를 통해 등록된 `EntityManager`를 가져와 Transaction을 실행하여 하나에 Transaction내부에서 함수들이 실행될 수 있도록 작성했습니다.
+`@Transactional()`를 통해 등록된 `EntityManager`를 가져와 Transaction을 실행하여 하나에 Transaction내부에서 Service 함수들이 실행될 수 있도록 작성했습니다.
 
 
 ### 에러 발생
@@ -193,10 +191,10 @@ Server flow를 다시 한번 보겠습니다.
 
 해당 에러에 대한 해결방안은 다음과 같았습니다.
 
-1. `Middleware` 대신 초기화 진행시 `EntityManager`를 등록하자
-2. `EntityManager`을 진행시 Typeorm의 Datasoruce를 사용해 Repository에 등록하자
+1. **`Middleware` 대신 초기화 진행시 `EntityManager`를 등록하자**
+2. **`EntityManager`을 진행시 Typeorm의 Datasoruce를 사용해 Repository에 등록하자**
 
-해당 부분을 팀원이 직접 코드를 작성하며 
+이에 해당 부분을 만족하며 간편하게 사용할 수 있는 `typeorm-transactional` 라이브러리를 사용하게 됐습니다.
 
 
 
