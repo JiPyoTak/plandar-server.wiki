@@ -42,7 +42,7 @@ TypeORM 0.3.0 부터 EntityRepository가 deprecated되었기 때문에 직접 Ro
 ```txt
 1. AppModule에 등록한 `TransactionMiddleware`을 통해 Nest.js에서 제공하는 namespace에 EntityManager를 등록
 2. Service에서 `Transactional` decorator를 통해 namespace에 등록된 EntityManager를 가져와 Repository에 주입
-3. Repository에서 주입된 EntityManager를 통해 코드 실행
+3. Repository에서 주입된 EntityManager를 통해 transaction 및 original Function 실행
 ```
 
 해당 플로우를 예상하며 `TransactionMiddleware`와 `Transactional` decorator를 생성했습니다.
@@ -141,6 +141,48 @@ export class UserService {
 해당 코드를 실행하고 요청을 보내니 에러가 발생하였습니다.
 
 <img width="807" alt="image" src="https://user-images.githubusercontent.com/60173534/224245732-9053f46c-b416-4774-ae04-ac272050a6fc.png">
+
+
+
+### 왜?
+
+RootRepository를 보시겠습니다.
+
+```ts
+
+export abstract class RootRepository<T> extends Repository<T> {
+  constructor(
+    @Inject(TransactionManager) private readonly txManager: TransactionManager,
+  ) {
+   const _entityMavager = txManager.getEntityManager();
+    super(RootRepository, _entityMavager);
+  }
+
+  ...
+}
+```
+
+RootRepository는 `TransactionManager`를 주입받아 `EntityManager`를 호출하여 저장합니다. 
+
+해당 부분을 디버깅해보면 
+
+![image](https://user-images.githubusercontent.com/60173534/224258273-9a61bdf8-8294-4105-935f-878c0426cc28.png)
+
+다음같이`TransactionManager`를 통해 호출한 `EntityManager`가 `undefined`인 것을 확인할 수 있습니다.
+
+Server flow를 다시 한번 보겠습니다.
+
+
+```txt
+1. AppModule에 등록한 `TransactionMiddleware`을 통해 Nest.js에서 제공하는 namespace에 EntityManager를 등록
+2. Service에서 `Transactional` decorator를 통해 namespace에 등록된 EntityManager를 가져와 Repository에 주입
+3. Repository에서 주입된 EntityManager를 통해 transaction 및 original Function 실행
+```
+
+현재 AppModule의 Middleware단에서 Route 실행시 EntityManager가 등록됩니다.
+
+이에 서비스가 처음 실행될때 namespace에는 EntityManager가 등록되지않아 RootRepository의 constructor에서 EntityManager가 `undefined`인 것 입니다.
+
 
 
 
