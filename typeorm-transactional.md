@@ -82,6 +82,8 @@ export class AppModule implements NestModule {
 
 생성한 `TransactionMiddleware`를 AppModule에 등록하여 route요청이 들어올때마다 실행되도록 작성했습니다.
 
+<br />
+
 ```ts
 // transaction.decorator.ts
 export function Transactional() {
@@ -136,6 +138,9 @@ export class UserService {
 }
 ```
 
+`@Transactional()`를 통해 등록된 `EntityManager`를 가져와 Transaction을 실행하여 하나에 Transaction내부에서 함수들이 실행될 수 있도록 작성했습니다.
+
+
 ### 에러 발생
 
 해당 코드를 실행하고 요청을 보내니 에러가 발생하였습니다.
@@ -146,7 +151,7 @@ export class UserService {
 
 ### 왜?
 
-RootRepository를 보시겠습니다.
+`RootRepository`를 보시겠습니다.
 
 ```ts
 
@@ -162,13 +167,13 @@ export abstract class RootRepository<T> extends Repository<T> {
 }
 ```
 
-RootRepository는 `TransactionManager`를 주입받아 `EntityManager`를 호출하여 저장합니다. 
+`RootRepository`는 `TransactionManager`를 주입받아 `EntityManager`를 호출하여 저장합니다. 
 
 해당 부분을 디버깅해보면 
 
-![image](https://user-images.githubusercontent.com/60173534/224258273-9a61bdf8-8294-4105-935f-878c0426cc28.png)
+<img width="350" alt="image" src="https://user-images.githubusercontent.com/60173534/224259789-27041760-2ab8-4d8c-82ae-13708c6850e6.png">
 
-다음같이`TransactionManager`를 통해 호출한 `EntityManager`가 `undefined`인 것을 확인할 수 있습니다.
+다음같이 `TransactionManager`를 통해 호출한 `EntityManager`가 `undefined`인 것을 확인할 수 있습니다.
 
 Server flow를 다시 한번 보겠습니다.
 
@@ -179,10 +184,19 @@ Server flow를 다시 한번 보겠습니다.
 3. Repository에서 주입된 EntityManager를 통해 transaction 및 original Function 실행
 ```
 
-현재 AppModule의 Middleware단에서 Route 실행시 EntityManager가 등록됩니다.
+현재 `AppModule`의 `Middleware`단에서 Route 실행시 `EntityManager`가 등록됩니다.
 
-이에 서비스가 처음 실행될때 namespace에는 EntityManager가 등록되지않아 RootRepository의 constructor에서 EntityManager가 `undefined`인 것 입니다.
+`RootRepository`는 서비스가 처음 실행될 때 초기화 되기 때문에 namespace에는 `EntityManager`가 등록되지않아 `undefined`가 출력되었습니다.
 
+
+### 해결방안?
+
+해당 에러에 대한 해결방안은 다음과 같았습니다.
+
+1. `Middleware` 대신 초기화 진행시 `EntityManager`를 등록하자
+2. `EntityManager`을 진행시 Typeorm의 Datasoruce를 사용해 Repository에 등록하자
+
+해당 부분을 팀원이 직접 코드를 작성하며 
 
 
 
