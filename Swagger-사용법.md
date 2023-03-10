@@ -1,6 +1,4 @@
-## Swagger
-
-### DTO & Entity 관련
+## DTO & Entity 관련
 
 ```tsx
 export class CreateUserQueryDto {
@@ -43,7 +41,7 @@ export class CreateUserQueryDto {
     기본적으로 `@ApiProperty()` 와 동일하나 `required: false` 가 기본적으로 지정되어 있음
     
 
-### EndPoint 관련
+## EndPoint 관련
 
 ```tsx
 import {
