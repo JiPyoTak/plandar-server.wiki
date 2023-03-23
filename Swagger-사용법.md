@@ -1,3 +1,6 @@
+## Swagger 문서 보는 법
+`/api`에 접속하면 볼 수 있습니다.
+
 ## DTO & Entity 관련
 
 ```tsx
